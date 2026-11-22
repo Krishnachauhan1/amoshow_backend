@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Referral;
 use App\Models\User;
+use App\Support\PasswordOtpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class AuthController extends Controller
 {
@@ -74,6 +76,68 @@ class AuthController extends Controller
             'user'  => $this->formatUserResponse($user),
             'token' => $token,
         ]);
+    }
+
+    public function sendPasswordOtp(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ]);
+
+        try {
+            PasswordOtpService::send($request->email);
+        } catch (RuntimeException $e) {
+            $status = str_contains(strtolower($e->getMessage()), 'wait') ? 429 : 500;
+
+            return response()->json(['message' => $e->getMessage()], $status);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'message' => app()->isProduction()
+                    ? 'Could not send reset code. Try again later.'
+                    : $e->getMessage(),
+            ], 500);
+        }
+
+        return response()->json([
+            'message' => 'If this email is registered, we sent a 6-digit code.',
+        ]);
+    }
+
+    public function verifyPasswordOtp(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'otp' => 'required|digits:6',
+        ]);
+
+        if (! PasswordOtpService::verify($request->email, $request->otp)) {
+            return response()->json(['message' => 'Invalid or expired code.'], 422);
+        }
+
+        return response()->json(['message' => 'Code verified.']);
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'otp' => 'required|digits:6',
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        try {
+            PasswordOtpService::reset(
+                $request->email,
+                $request->otp,
+                $request->password,
+            );
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => 'Password updated. You can sign in now.']);
     }
 
     public function logout(Request $request)

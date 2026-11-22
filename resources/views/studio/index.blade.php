@@ -28,7 +28,7 @@
                     <div class="studio-item-body">
                         <h2>{{ $video->title }}</h2>
                         <p>
-                            {{ $video->platform === 'shorts' ? 'Short' : 'Video' }}
+                            {{ $video->platform === 'shorts' ? 'Clip' : 'Video' }}
                             · {{ $video->visibility }}
                             · {{ $video->views }}
                         </p>

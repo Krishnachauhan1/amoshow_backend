@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>AMShow — Movies, Shorts, Music &amp; Live Culture</title>
-    <meta name="description" content="AMShow is the all-in-one stage for movies, series, shorts, music, games, and creator channels. Watch, create, and subscribe in one place.">
+    <title>AMShow — Movies, Clips, Music &amp; Live Culture</title>
+    <meta name="description" content="AMShow is the all-in-one stage for movies, series, clips, music, games, and creator channels. Watch, create, and subscribe in one place.">
     <link rel="icon" type="image/svg+xml" href="{{ url('/favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=bebas-neue:400|manrope:400,500,600,700,800" rel="stylesheet">
@@ -44,7 +44,7 @@
         $planCards = $plans->isNotEmpty()
             ? $plans
             : collect([
-                (object) ['name' => 'Free', 'price' => 0, 'duration_days' => 0, 'features' => ['Public videos & shorts', 'Follow channels', 'Watch history']],
+                (object) ['name' => 'Free', 'price' => 0, 'duration_days' => 0, 'features' => ['Public videos & clips', 'Follow channels', 'Watch history']],
                 (object) ['name' => 'Premium', 'price' => 199, 'duration_days' => 30, 'features' => ['All movies & series', 'Ad-light playback', 'Downloads & continue watching', 'Exclusive premieres']],
                 (object) ['name' => 'Creator', 'price' => 499, 'duration_days' => 30, 'features' => ['Everything in Premium', 'Channel studio tools', 'Collab invites', 'Monetization insights']],
             ]);
@@ -94,9 +94,9 @@
             <div class="hero-glow"></div>
             <div class="wrap hero-grid">
                 <div>
-                    <p class="eyebrow">Movies · Shorts · Music · Channels</p>
+                    <p class="eyebrow">Movies · Clips · Music · Channels</p>
                     <h1 class="font-display">All of entertainment.<br><span>One show.</span></h1>
-                    <p class="lede">AMShow is the stage for movies, series, creator videos, shorts, music, games, and news — with premium catalogs, pay-per-title drops, and a studio for people who make the culture.</p>
+                    <p class="lede">AMShow is the stage for movies, series, creator videos, clips, music, games, and news — with premium catalogs, pay-per-title drops, and a studio for people who make the culture.</p>
                     <div class="hero-actions">
                         <a class="btn btn-light" href="{{ $watchUrl }}">
                             <svg viewBox="0 0 24 24"><path d="M8 5.14v13.72L19 12 8 5.14z"/></svg>
@@ -107,7 +107,7 @@
                     <dl class="stats">
                         <div>
                             <dt>Catalogs</dt>
-                            <dd>OTT + Shorts</dd>
+                            <dd>OTT + Clips</dd>
                         </div>
                         <div>
                             <dt>For creators</dt>
@@ -128,7 +128,7 @@
                         </div>
                         <div class="device-tabs">
                             <span>Movies</span>
-                            <span>Shorts</span>
+                            <span>Clips</span>
                             <span>Music</span>
                         </div>
                     </div>
@@ -147,7 +147,7 @@
                 @foreach ([1, 2] as $pass)
                     <span>Movies</span><span class="dot">●</span>
                     <span>TV Series</span><span class="dot">●</span>
-                    <span>Shorts</span><span class="dot">●</span>
+                    <span>Clips</span><span class="dot">●</span>
                     <span>Music</span><span class="dot">●</span>
                     <span>Games</span><span class="dot">●</span>
                     <span>News</span><span class="dot">●</span>
@@ -189,7 +189,7 @@
                 </div>
 
                 <div class="shorts-block">
-                    <h3 class="font-display section-title">Shorts, made to binge</h3>
+                    <h3 class="font-display section-title">Clips, made to binge</h3>
                     <div class="rail">
                         @foreach ($shortCards as $item)
                             <article class="short-card">
@@ -201,7 +201,7 @@
                                     @endif
                                     <div class="short-copy">
                                         <h3 style="margin:0;font-size:14px;">{{ $item['title'] }}</h3>
-                                        <p>{{ $item['channel'] ?? 'Shorts' }}</p>
+                                        <p>{{ $item['channel'] ?? 'Clips' }}</p>
                                     </div>
                                 </div>
                             </article>
@@ -219,7 +219,7 @@
                     @foreach ([
                         ['title' => 'Movies & series', 'body' => 'OTT catalogs with categories, episodes, continue watching, and range-ready streaming.'],
                         ['title' => 'Creator channels', 'body' => 'YouTube-style feeds, likes, comments, subscriptions, and channel privacy controls.'],
-                        ['title' => 'Vertical shorts', 'body' => 'A dedicated shorts rail with likes, comments, genres, and trending discovery.'],
+                        ['title' => 'Vertical clips', 'body' => 'A dedicated clips rail with likes, comments, genres, and trending discovery.'],
                         ['title' => 'Music, games & news', 'body' => 'Home sections for music, top 10s, games, products, and headlines — curated by your team.'],
                         ['title' => 'Premium & pay-per-title', 'body' => 'Membership plans plus one-off video purchases when a title should stand on its own.'],
                         ['title' => 'Studio for makers', 'body' => 'Chunked uploads, collab invites, ads, earnings, and notifications built into the same account.'],
@@ -238,7 +238,7 @@
                 <div class="creator-copy">
                     <p class="kicker">Creators</p>
                     <h2 class="font-display">Build a channel. Invite collabs. Get paid.</h2>
-                    <p>Open a channel, upload long-form or shorts, drop paid premieres, and bring other creators onto a title. AMShow keeps watch history, comments, and earnings in one studio.</p>
+                    <p>Open a channel, upload long-form or clips, drop paid premieres, and bring other creators onto a title. AMShow keeps watch history, comments, and earnings in one studio.</p>
                     <ul>
                         <li>HD uploads with chunked transfer for large files</li>
                         <li>Collaboration requests, notifications, and approvals</li>
@@ -315,7 +315,7 @@
             <div class="wrap">
                 <div class="cta-band">
                     <h2 class="font-display">The show is on.</h2>
-                    <p>Open AMShow for movies, shorts, music, and the creators behind them — or start a channel and put your work on the same stage.</p>
+                    <p>Open AMShow for movies, clips, music, and the creators behind them — or start a channel and put your work on the same stage.</p>
                     <div class="cta-actions">
                         <a class="btn btn-light" href="{{ $watchUrl }}">Watch now</a>
                         <a class="btn btn-ghost" href="#creators">Become a creator</a>

@@ -53,8 +53,11 @@
                     <input type="checkbox" name="remember" value="1">
                     Remember me
                 </label>
-                <button type="submit" class="btn btn-brand btn-block">Log in</button>
-            </form>
+                    <button type="submit" class="btn btn-brand btn-block">Log in</button>
+                </form>
+                <p class="studio-copy" style="margin-top:16px;text-align:center;">
+                    <a href="{{ route('studio.forgot') }}">Forgot password?</a>
+                </p>
         @endif
     </div>
 @endsection

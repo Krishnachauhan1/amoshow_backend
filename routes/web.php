@@ -26,6 +26,9 @@ Route::prefix('studio')->name('studio.')->group(function () {
         Route::post('/login', [StudioAuthController::class, 'login'])->name('login.store');
         Route::get('/register', [StudioAuthController::class, 'showRegister'])->name('register');
         Route::post('/register', [StudioAuthController::class, 'register'])->name('register.store');
+        Route::get('/forgot-password', [StudioAuthController::class, 'showForgot'])->name('forgot');
+        Route::post('/forgot-password', [StudioAuthController::class, 'sendOtp'])->name('forgot.send');
+        Route::post('/reset-password', [StudioAuthController::class, 'resetPassword'])->name('forgot.reset');
     });
 
     Route::middleware('auth')->group(function () {

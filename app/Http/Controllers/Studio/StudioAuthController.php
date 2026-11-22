@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Studio;
 use App\Http\Controllers\Controller;
 use App\Models\Referral;
 use App\Models\User;
+use App\Support\PasswordOtpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use RuntimeException;
 
 class StudioAuthController extends Controller
 {
@@ -66,6 +68,57 @@ class StudioAuthController extends Controller
         $this->ensureChannel($user);
 
         return redirect()->route('studio.index');
+    }
+
+    public function showForgot(): View
+    {
+        return view('studio.forgot', [
+            'step' => session('password_reset_email') ? 'reset' : 'email',
+        ]);
+    }
+
+    public function sendOtp(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'email' => 'required|email',
+        ]);
+
+        try {
+            PasswordOtpService::send($data['email']);
+        } catch (RuntimeException $e) {
+            return back()->withInput()->withErrors(['email' => $e->getMessage()]);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->withInput()->withErrors([
+                'email' => 'Could not send reset code. Try again later.',
+            ]);
+        }
+
+        $request->session()->put('password_reset_email', strtolower(trim($data['email'])));
+
+        return redirect()->route('studio.forgot')
+            ->with('status', 'If this email is registered, we sent a 6-digit code.');
+    }
+
+    public function resetPassword(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'email' => 'required|email',
+            'otp' => 'required|digits:6',
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        try {
+            PasswordOtpService::reset($data['email'], $data['otp'], $data['password']);
+        } catch (RuntimeException $e) {
+            return back()->withInput()->withErrors(['otp' => $e->getMessage()]);
+        }
+
+        $request->session()->forget('password_reset_email');
+
+        return redirect()->route('studio.login')
+            ->with('status', 'Password updated. You can log in now.');
     }
 
     public function logout(Request $request): RedirectResponse

@@ -218,7 +218,7 @@ class ShortsController extends Controller
             }
 
             return response()->json([
-                'message' => 'Shorts must be ' . self::MAX_DURATION_SECONDS . ' seconds or less',
+                'message' => 'Clips must be ' . self::MAX_DURATION_SECONDS . ' seconds or less',
             ], 422);
         }
 

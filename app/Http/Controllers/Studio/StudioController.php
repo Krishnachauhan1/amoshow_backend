@@ -229,7 +229,7 @@ class StudioController extends Controller
                 Storage::disk('public')->delete($thumbPath);
             }
             throw \Illuminate\Validation\ValidationException::withMessages([
-                'video' => 'Shorts must be 180 seconds or less.',
+                'video' => 'Clips must be 180 seconds or less.',
             ]);
         }
 

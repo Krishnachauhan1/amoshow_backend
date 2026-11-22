@@ -7,7 +7,7 @@
         <div>
             <p class="studio-kicker">Publish</p>
             <h1 class="font-display studio-title">Upload</h1>
-            <p class="studio-copy">Videos and shorts go live on your channel and in the app.</p>
+            <p class="studio-copy">Videos and clips go live on your channel and in the app.</p>
         </div>
         <a class="btn btn-ghost" href="{{ route('studio.index') }}">Back to uploads</a>
     </div>
@@ -21,7 +21,7 @@
             </label>
             <label>
                 <input type="radio" name="kind" value="short">
-                Short
+                Clip
             </label>
         </div>
         <label>
