@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>AMShow — Movies, Clips, Music &amp; Live Culture</title>
-    <meta name="description" content="AMShow is the all-in-one stage for movies, series, clips, music, games, and creator channels. Watch, create, and subscribe in one place.">
+    <meta name="description" content="AMShow is the all-in-one stage for movies, series, clips, music, games, and creator channels. Watch, create, and follow in one place.">
     <link rel="icon" type="image/svg+xml" href="{{ url('/favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=bebas-neue:400|manrope:400,500,600,700,800" rel="stylesheet">
@@ -256,7 +256,7 @@
                                 @endif
                             </div>
                             <h3>{{ $channel['name'] }}</h3>
-                            <p>{{ $channel['subscribers'] }} subscribers</p>
+                            <p>{{ $channel['subscribers'] }} followers</p>
                         </article>
                     @empty
                         @foreach (['Studio North', 'Red Room Films', 'Midnight Radio', 'Arcade India'] as $name)

@@ -180,7 +180,7 @@ class YoutubeController extends Controller
     public function subscribe(Request $request, Channel $channel)
     {
         if ($channel->user_id === $request->user()->id) {
-            return response()->json(['message' => 'Cannot subscribe to your own channel'], 422);
+            return response()->json(['message' => 'Cannot follow your own channel'], 422);
         }
 
         $sub = ChannelSubscription::firstOrCreate([
@@ -195,7 +195,7 @@ class YoutubeController extends Controller
         $channel->refresh();
 
         return response()->json([
-            'message'          => 'Subscribed',
+            'message'          => 'Followed',
             'subscribed'       => true,
             'subscriber_count' => (int) $channel->subscriber_count,
             'subscribers'      => YoutubeFormatter::subscribers((int) $channel->subscriber_count),
@@ -215,7 +215,7 @@ class YoutubeController extends Controller
         $channel->refresh();
 
         return response()->json([
-            'message'          => 'Unsubscribed',
+            'message'          => 'Unfollowed',
             'subscribed'       => false,
             'subscriber_count' => (int) $channel->subscriber_count,
             'subscribers'      => YoutubeFormatter::subscribers((int) $channel->subscriber_count),
