@@ -26,7 +26,18 @@ class MediaController extends Controller
 
         $absolute = Storage::disk('public')->path($path);
         $ext = strtolower((string) pathinfo($path, PATHINFO_EXTENSION));
-        $mime = match ($ext) {
+        $mime = $this->mimeFor($absolute, $ext);
+
+        return response()->file($absolute, [
+            'Content-Type' => $mime,
+            'Accept-Ranges' => 'bytes',
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
+    }
+
+    private function mimeFor(string $absolute, string $ext): string
+    {
+        $byExt = match ($ext) {
             'mp4', 'm4v' => 'video/mp4',
             'mov', 'qt' => 'video/quicktime',
             'webm' => 'video/webm',
@@ -37,13 +48,18 @@ class MediaController extends Controller
             'png' => 'image/png',
             'webp' => 'image/webp',
             'gif' => 'image/gif',
-            default => 'application/octet-stream',
+            default => null,
         };
 
-        return response()->file($absolute, [
-            'Content-Type' => $mime,
-            'Accept-Ranges' => 'bytes',
-            'Cache-Control' => 'public, max-age=86400',
-        ]);
+        if ($byExt !== null) {
+            return $byExt;
+        }
+
+        $head = @file_get_contents($absolute, false, null, 0, 32);
+        if (is_string($head) && str_contains($head, 'ftyp')) {
+            return 'video/mp4';
+        }
+
+        return 'application/octet-stream';
     }
 }

@@ -22,6 +22,11 @@ LimitRequestBody 536870912
     RewriteEngine On
     RewriteBase /
 
+    # mod_proxy_fcgi drops Content-Length and chunk-encodes PHP output.
+    # iOS will not play a video response that has no Content-Length.
+    SetEnvIf Request_URI "/api/media/" proxy-sendcl
+    SetEnvIf Request_URI "/api/media/" no-gzip
+
     SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
     SetEnvIf Authorization "(.*)" REDIRECT_HTTP_AUTHORIZATION=$1
 

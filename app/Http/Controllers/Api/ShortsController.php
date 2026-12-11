@@ -201,7 +201,11 @@ class ShortsController extends Controller
             return response()->json(['message' => 'Create a channel first'], 422);
         }
 
-        $videoPath = $request->file('video')->store('shorts', 'public');
+        $videoPath = $request->file('video')->storeAs(
+            'shorts',
+            \Illuminate\Support\Str::random(40).'.'.$ext,
+            'public',
+        );
         $fullPath  = storage_path('app/public/' . $videoPath);
 
         $duration = $request->integer('duration_seconds')
