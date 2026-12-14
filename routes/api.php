@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChannelController;
 use App\Http\Controllers\Api\ChunkedUploadController;
 use App\Http\Controllers\Api\HomeController;
+use App\Http\Controllers\Api\SafetyController;
 use App\Http\Controllers\Api\SearchController;
 use App\Http\Controllers\Api\ShortsController;
 use App\Http\Controllers\Api\SubscriptionController;
@@ -60,7 +61,7 @@ Route::prefix('youtube')->middleware('optional.auth')->group(function () {
 });
 
 // YouTube Shorts-style public API
-Route::prefix('shorts')->group(function () {
+Route::prefix('shorts')->middleware('optional.auth')->group(function () {
     Route::get('/feed',                    [ShortsController::class, 'feed']);
     Route::get('/trending',                [ShortsController::class, 'trending']);
     Route::get('/genres',                  [ShortsController::class, 'genres']);
@@ -76,6 +77,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Auth
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::delete('/account', [SafetyController::class, 'destroyAccount']);
+    Route::post('/safety/reports', [SafetyController::class, 'report']);
+    Route::post('/safety/blocks', [SafetyController::class, 'block']);
     Route::get('/me',         [AuthController::class, 'me']);
     Route::get('/referrals',  [AuthController::class, 'referrals']);
     Route::post('/profile', [AuthController::class, 'updateProfile']);

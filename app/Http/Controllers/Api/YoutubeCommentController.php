@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\YoutubeCommentResource;
 use App\Models\Video;
+use App\Models\UserBlock;
 use App\Models\VideoComment;
+use App\Support\FeedSafety;
+use App\Support\ContentFilter;
 use Illuminate\Http\Request;
 
 class YoutubeCommentController extends Controller
@@ -21,9 +24,15 @@ class YoutubeCommentController extends Controller
         }
 
         $comments = VideoComment::with('user')
-            ->where('video_id', $video->id)
-            ->latest()
-            ->paginate($request->integer('per_page', 20));
+            ->where('video_id', $video->id);
+        $viewer = $request->user();
+        if ($viewer) {
+            $blocked = UserBlock::query()->where('blocker_id', $viewer->id)->pluck('blocked_id');
+            if ($blocked->isNotEmpty()) {
+                $comments->whereNotIn('user_id', $blocked);
+            }
+        }
+        $comments = $comments->latest()->paginate($request->integer('per_page', 20));
 
         return YoutubeCommentResource::collection($comments);
     }
@@ -45,6 +54,12 @@ class YoutubeCommentController extends Controller
         $data = $request->validate([
             'body' => 'required|string|min:1|max:2000',
         ]);
+
+        if (ContentFilter::isObjectionable($data['body'])) {
+            return response()->json([
+                'message' => 'That comment is not allowed under the terms of use.',
+            ], 422);
+        }
 
         $comment = VideoComment::create([
             'video_id' => $video->id,

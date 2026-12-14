@@ -19,6 +19,8 @@ use App\Notifications\VideoCollabInviteNotification;
 use App\Models\YoutubeCategory;
 use App\Support\ChunkAssembler;
 use App\Support\VideoProbe;
+use App\Support\ContentFilter;
+use App\Support\FeedSafety;
 use App\Support\YoutubeFormatter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -61,8 +63,9 @@ class YoutubeController extends Controller
                     $q->orWhere('user_id', $user->id);
                 }
             })
-            ->latest()
-            ->paginate($request->per_page ?? 20);
+            ->latest();
+        FeedSafety::apply($videos, $user);
+        $videos = $videos->paginate($request->per_page ?? 20);
 
         return YoutubeVideoResource::collection($videos);
     }
@@ -390,6 +393,12 @@ class YoutubeController extends Controller
             'has_paid_promotion'  => 'nullable|boolean',
             'duration_seconds'    => 'nullable|integer|min:1',
         ]);
+
+        if (ContentFilter::isObjectionable($request->input('title').' '.$request->input('description'))) {
+            return response()->json([
+                'message' => 'That title or description is not allowed under the terms of use.',
+            ], 422);
+        }
 
         if ($request->hasFile('video')) {
             $ext = strtolower((string) $request->file('video')->getClientOriginalExtension());

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Referral;
 use App\Models\User;
 use App\Support\PasswordOtpService;
+use App\Support\SafetySchema;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -15,15 +16,19 @@ class AuthController extends Controller
 {
     public function register(Request $request)
     {
+        SafetySchema::ensure();
+
         $data = $request->validate([
             'name'           => 'required|string|max:255',
             'email'          => 'required|email|unique:users',
             'password'       => 'required|min:8|confirmed',
             'referral_code'  => 'nullable|string|max:40',
+            'accepted_terms' => 'accepted',
         ]);
 
         $referralCode = $data['referral_code'] ?? $request->cookie('amoshwz_ref');
-        unset($data['referral_code']);
+        unset($data['referral_code'], $data['accepted_terms']);
+        $data['terms_accepted_at'] = now();
 
         $user  = User::create($data);
         $token = $user->createToken('auth_token')->plainTextToken;
@@ -60,6 +65,15 @@ class AuthController extends Controller
         }
 
         $user  = Auth::user();
+        SafetySchema::ensure();
+        if ($user->suspended_at) {
+            $user->tokens()->delete();
+            Auth::logout();
+
+            return response()->json([
+                'message' => 'This account was removed for violating the terms of use.',
+            ], 403);
+        }
         $token = $user->createToken('auth_token')->plainTextToken;
 
         try {

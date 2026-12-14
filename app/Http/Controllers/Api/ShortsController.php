@@ -7,6 +7,8 @@ use App\Http\Resources\ShortResource;
 use App\Models\Channel;
 use App\Models\ShortLike;
 use App\Models\Video;
+use App\Support\ContentFilter;
+use App\Support\FeedSafety;
 use App\Support\VideoProbe;
 use App\Support\VideoThumbnail;
 use Illuminate\Http\Request;
@@ -35,7 +37,9 @@ class ShortsController extends Controller
                         ->orWhereHas('channel', fn ($c) => $c->where('user_id', $user->id));
                 });
             }, fn ($q) => $q->where('visibility', 'public'))
-            ->whereHas('channel', fn ($q) => $q->where('is_private', false))
+            ->whereHas('channel', fn ($q) => $q->where('is_private', false));
+        FeedSafety::apply($videos, $user);
+        $videos = $videos
             ->inRandomOrder()
             ->paginate($request->per_page ?? 15);
 
@@ -193,6 +197,12 @@ class ShortsController extends Controller
         $ext = strtolower((string) $request->file('video')->getClientOriginalExtension());
         if (! in_array($ext, ['mp4', 'mov', 'avi', '3gp', 'webm'], true)) {
             return response()->json(['message' => 'Upload an MP4, MOV, AVI or WebM video'], 422);
+        }
+
+        if (ContentFilter::isObjectionable($request->input('title').' '.$request->input('description'))) {
+            return response()->json([
+                'message' => 'That title or description is not allowed under the terms of use.',
+            ], 422);
         }
 
         $channel = $request->user()->channel;
